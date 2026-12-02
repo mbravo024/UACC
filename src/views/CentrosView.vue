@@ -40,6 +40,7 @@ const router = useRouter();
 const centros = ref<Centro[]>([]);
 const busqueda = ref("");
 const cargando = ref(true);
+const cargandoId = ref<number | null>(null);
 const errorMsg = ref("");
 
 // Estado del modal de formulario
@@ -305,7 +306,8 @@ async function cambiarEstadoCentro(centro: { id: number; nombre: string; activo?
         <button
             v-else
                 class="btn-sm btn-view"
-             @click="activarCentro(c)"
+             :disabled="cargandoId === c.id"
+             @click="cambiarEstadoCentro(c, true)"
                                       >
               Activar
            </button>

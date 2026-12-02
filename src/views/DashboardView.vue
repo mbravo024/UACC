@@ -19,6 +19,7 @@ interface AlertaAcreditacion {
   nroResolucion: string;
   fechaEmision: string;
   fechaVencimiento: string;
+  fechaRenovacion?: string | null;
   diasRestantes: number;
   alerta: string;
 }
@@ -66,8 +67,9 @@ function calcularFechaEmision(item: Record<string, any>): string {
   const directa = item.fechaEmision ?? item.fechaResolucion ?? item.fecha_emision;
   if (directa) return formatearFechaBo(directa);
 
-  if (!item.fechaRenovacion) return '—';
-  const vencimiento = new Date(item.fechaRenovacion);
+  const fechaVencimiento = item.fechaRenovacion ?? item.fechaVencimiento;
+  if (!fechaVencimiento) return '—';
+  const vencimiento = new Date(fechaVencimiento);
   if (Number.isNaN(vencimiento.getTime())) return '—';
 
   const emision = new Date(Date.UTC(
@@ -159,7 +161,7 @@ function calcularFechaEmision(item: Record<string, any>): string {
               <td>{{ item.nombreCentro }}</td>
               <td>{{ item.nroResolucion }}</td>
               <td>{{ calcularFechaEmision(item) }}</td>
-              <td>{{ formatearFechaBo(item.fechaRenovacion) }}</td>
+              <td>{{ formatearFechaBo(item.fechaRenovacion ?? item.fechaVencimiento) }}</td>
               <td>{{ item.diasRestantes }}</td>
               <td>
                 <span :class="['badge', claseAlerta(item.alerta)]">
