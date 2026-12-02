@@ -1,0 +1,68 @@
+diff --git a/src/services/api.ts b/src/services/api.ts
+index 523f32a..df3196b 100644
+--- a/src/services/api.ts
++++ b/src/services/api.ts
+@@ -1,7 +1,7 @@
+ import axios from 'axios';
+ 
+ const api = axios.create({
+-  baseURL: 'http://localhost:3000',
++  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+   headers: {
+     'Content-Type': 'application/json',
+   },
+diff --git a/src/views/CentrosView.vue b/src/views/CentrosView.vue
+index bdba057..3875e49 100644
+--- a/src/views/CentrosView.vue
++++ b/src/views/CentrosView.vue
+@@ -40,6 +40,7 @@ const router = useRouter();
+ const centros = ref<Centro[]>([]);
+ const busqueda = ref("");
+ const cargando = ref(true);
++const cargandoId = ref<number | null>(null);
+ const errorMsg = ref("");
+ 
+ // Estado del modal de formulario
+@@ -305,7 +306,8 @@ async function cambiarEstadoCentro(centro: { id: number; nombre: string; activo?
+         <button
+             v-else
+                 class="btn-sm btn-view"
+-             @click="activarCentro(c)"
++             :disabled="cargandoId === c.id"
++             @click="cambiarEstadoCentro(c, true)"
+                                       >
+               Activar
+            </button>
+diff --git a/src/views/DashboardView.vue b/src/views/DashboardView.vue
+index 0cc836b..09656c5 100644
+--- a/src/views/DashboardView.vue
++++ b/src/views/DashboardView.vue
+@@ -19,6 +19,7 @@ interface AlertaAcreditacion {
+   nroResolucion: string;
+   fechaEmision: string;
+   fechaVencimiento: string;
++  fechaRenovacion?: string | null;
+   diasRestantes: number;
+   alerta: string;
+ }
+@@ -66,8 +67,9 @@ function calcularFechaEmision(item: Record<string, any>): string {
+   const directa = item.fechaEmision ?? item.fechaResolucion ?? item.fecha_emision;
+   if (directa) return formatearFechaBo(directa);
+ 
+-  if (!item.fechaRenovacion) return '—';
+-  const vencimiento = new Date(item.fechaRenovacion);
++  const fechaVencimiento = item.fechaRenovacion ?? item.fechaVencimiento;
++  if (!fechaVencimiento) return '—';
++  const vencimiento = new Date(fechaVencimiento);
+   if (Number.isNaN(vencimiento.getTime())) return '—';
+ 
+   const emision = new Date(Date.UTC(
+@@ -159,7 +161,7 @@ function calcularFechaEmision(item: Record<string, any>): string {
+               <td>{{ item.nombreCentro }}</td>
+               <td>{{ item.nroResolucion }}</td>
+               <td>{{ calcularFechaEmision(item) }}</td>
+-              <td>{{ formatearFechaBo(item.fechaRenovacion) }}</td>
++              <td>{{ formatearFechaBo(item.fechaRenovacion ?? item.fechaVencimiento) }}</td>
+               <td>{{ item.diasRestantes }}</td>
+               <td>
+                 <span :class="['badge', claseAlerta(item.alerta)]">
