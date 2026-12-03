@@ -674,4 +674,34 @@ table {
   min-width: 680px;
   border-collapse: collapse;
 }
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .btn-sm {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+}
 </style>
