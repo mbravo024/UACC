@@ -236,7 +236,7 @@ async function cambiarEstadoCentro(centro: { id: number; nombre: string; activo?
     </div>
 
     <div class="header">
-      <h1>Gestión de Centros</h1>
+      <h1>Control de Centros</h1>
       <button class="btn-primary" @click="abrirNuevo">+ Nuevo Centro</button>
     </div>
 
@@ -662,5 +662,16 @@ tr.inactivo {
   font-weight: bold;
   cursor: pointer;
   padding: 0 0.2rem;
+}
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
 }
 </style>
